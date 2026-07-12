@@ -1,73 +1,78 @@
 import { useState, useEffect } from 'react'
 import ProductCard from '../components/ProductCard'
 import { FiFilter } from 'react-icons/fi'
-
-// We will use the same mock data for now, in a real app this comes from Supabase
-const mockProducts = [
-  {
-    id: '1', title: 'Majestic Royal Sofa', description: 'Designer wooden sofa with premium velvet upholstery.', price: 1299.99, discount: 10, rating: 4.9, image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Designer Wooden Sofas'
-  },
-  {
-    id: '2', title: 'Heritage Teak Door', description: 'Solid teak wood designer main door.', price: 899.00, discount: 0, rating: 4.8, image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Designer Wooden Doors'
-  },
-  {
-    id: '3', title: 'Ergonomic Study Chair', description: 'Comfortable wooden chair with perfect lumbar support.', price: 149.50, discount: 15, rating: 4.7, image: 'https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wooden Chairs'
-  },
-  {
-    id: '4', title: 'Classic Oak Dining Table', description: 'Spacious 6-seater oak wood dining table.', price: 799.00, discount: 5, rating: 4.9, image: 'https://images.unsplash.com/photo-1577140917170-285929fb55b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Dining Tables'
-  },
-  {
-    id: '5', title: 'Minimalist TV Unit', description: 'Sleek walnut finish TV unit.', price: 349.99, discount: 0, rating: 4.6, image: 'https://images.unsplash.com/photo-1593696140826-c58b021acf8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'TV Units'
-  },
-  {
-    id: '6', title: 'King Size Platform Bed', description: 'Sturdy solid wood platform bed.', price: 999.00, discount: 20, rating: 4.8, image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wooden Beds'
-  },
-  {
-    id: '7', title: 'Vintage Pooja Mandir', description: 'Beautifully crafted wooden temple.', price: 450.00, discount: 0, rating: 5.0, image: 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wooden Temple'
-  },
-  {
-    id: '8', title: 'Rustic Wooden Bench', description: 'Handcrafted rustic bench made from reclaimed wood.', price: 199.00, discount: 10, rating: 4.7, image: 'https://images.unsplash.com/photo-1590211993433-8a30f14dce11?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wooden Benches'
-  },
-  {
-    id: '9', title: 'Modern Coffee Table', description: 'Glass and wood center table for living room.', price: 250.00, discount: 0, rating: 4.5, image: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Center Tables'
-  },
-  {
-    id: '10', title: 'Spacious Wardrobe', description: '3-door solid wood wardrobe with mirror.', price: 1100.00, discount: 5, rating: 4.9, image: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wardrobes'
-  },
-  {
-    id: '11', title: 'School Desk Bench', description: 'Durable wooden desk and bench for classrooms.', price: 85.00, discount: 0, rating: 4.4, image: 'https://images.unsplash.com/photo-1577985043696-8bd54d9f093f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'School Desk Benches'
-  },
-  {
-    id: '12', title: 'Bar Stool', description: 'Tall wooden stool for kitchen islands.', price: 75.00, discount: 10, rating: 4.6, image: 'https://images.unsplash.com/photo-1503602642458-232111445657?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80', category: 'Wooden Stools'
-  }
-]
-
-const categories = ["All", "Designer Wooden Sofas", "Designer Wooden Doors", "Wooden Chairs", "Dining Tables", "TV Units", "Wooden Beds", "Wooden Temple", "Wooden Benches", "Center Tables", "Wardrobes", "School Desk Benches", "Wooden Stools"]
+import { supabase } from '../supabase/client'
 
 const Products = () => {
-  const [products, setProducts] = useState(mockProducts)
+  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [activeCategory, setActiveCategory] = useState('All')
   const [sortBy, setSortBy] = useState('featured')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    let filtered = [...mockProducts]
-    
-    // Filter by category
-    if (activeCategory !== 'All') {
-      filtered = filtered.filter(p => p.category === activeCategory)
-    }
-    
-    // Sort
-    if (sortBy === 'price-low') {
-      filtered.sort((a, b) => a.price - b.price)
-    } else if (sortBy === 'price-high') {
-      filtered.sort((a, b) => b.price - a.price)
-    } else if (sortBy === 'rating') {
-      filtered.sort((a, b) => b.rating - a.rating)
-    }
-    
-    setProducts(filtered)
+    fetchData()
   }, [activeCategory, sortBy])
+
+  const fetchData = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      
+      // Fetch Categories
+      const { data: catData, error: catError } = await supabase
+        .from('categories')
+        .select('name')
+        .eq('is_active', true)
+      
+      if (catError) throw catError
+      setCategories(['All', ...catData.map(c => c.name)])
+
+      // Fetch Products
+      let query = supabase
+        .from('products')
+        .select(`
+          *,
+          categories(name)
+        `)
+        .eq('is_active', true)
+
+      // Apply Category Filter
+      if (activeCategory !== 'All') {
+        // Need to join category or filter by category name. 
+        // For simplicity, we fetch all active and filter in JS if category isn't a direct column, 
+        // OR we can filter via foreign table:
+        // .eq('categories.name', activeCategory) - Supabase doesn't support this easily without inner joins.
+        // We will fetch all and filter in JS for now to handle sorting and filtering seamlessly.
+      }
+
+      const { data: prodData, error: prodError } = await query
+      if (prodError) throw prodError
+
+      let filtered = prodData
+
+      if (activeCategory !== 'All') {
+        filtered = filtered.filter(p => p.categories?.name === activeCategory)
+      }
+
+      // Sort
+      if (sortBy === 'price-low') {
+        filtered.sort((a, b) => a.price - b.price)
+      } else if (sortBy === 'price-high') {
+        filtered.sort((a, b) => b.price - a.price)
+      } else if (sortBy === 'rating') {
+        filtered.sort((a, b) => b.rating - a.rating)
+      }
+
+      setProducts(filtered)
+    } catch (err) {
+      console.error("Error fetching data:", err)
+      setError("Failed to load products. Please try again later.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="bg-wood-50 min-h-screen py-12">
@@ -123,7 +128,25 @@ const Products = () => {
               </div>
             </div>
 
-            {products.length > 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[1, 2, 3, 4, 5, 6].map(i => (
+                  <div key={i} className="bg-white rounded-md border border-wood-100 p-4 animate-pulse">
+                    <div className="bg-wood-100 aspect-square rounded-sm mb-4"></div>
+                    <div className="h-4 bg-wood-100 rounded w-3/4 mb-2"></div>
+                    <div className="h-3 bg-wood-100 rounded w-full mb-4"></div>
+                    <div className="flex justify-between items-center">
+                      <div className="h-5 bg-wood-100 rounded w-1/3"></div>
+                      <div className="w-8 h-8 bg-wood-100 rounded-full"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : error ? (
+              <div className="bg-red-50 text-red-600 p-6 rounded-md border border-red-100 text-center">
+                {error}
+              </div>
+            ) : products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {products.map(product => (
                   <ProductCard key={product.id} product={product} />

@@ -8,6 +8,11 @@ const ProductCard = ({ product }) => {
   const { toggleWishlist, isInWishlist } = useWishlistStore()
   
   const isWishlisted = isInWishlist(product.id)
+  
+  // Safe fallbacks for new schema vs old schema
+  const displayImage = product.images?.[0] || product.image || 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+  const hasDiscount = product.original_price && product.original_price > product.price
+  const discountPercent = hasDiscount ? Math.round(((product.original_price - product.price) / product.original_price) * 100) : 0
 
   return (
     <div className="group bg-white rounded-md overflow-hidden border border-wood-100 hover:shadow-xl transition-all duration-300">
@@ -15,16 +20,16 @@ const ProductCard = ({ product }) => {
       <div className="relative aspect-square overflow-hidden bg-wood-50">
         <Link to={`/product/${product.id}`}>
           <img 
-            src={product.image} 
-            alt={product.title}
+            src={displayImage} 
+            alt={product.name || product.title}
             className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
           />
         </Link>
         
         {/* Badges */}
-        {product.discount > 0 && (
+        {hasDiscount && (
           <div className="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-sm">
-            -{product.discount}%
+            -{discountPercent}%
           </div>
         )}
         
@@ -45,7 +50,7 @@ const ProductCard = ({ product }) => {
         <div className="flex justify-between items-start mb-2">
           <Link to={`/product/${product.id}`}>
             <h3 className="font-serif font-bold text-lg text-wood-900 line-clamp-1 hover:text-wood-600 transition-colors">
-              {product.title}
+              {product.name || product.title}
             </h3>
           </Link>
           <div className="flex items-center gap-1 text-yellow-500 text-sm">
@@ -55,15 +60,15 @@ const ProductCard = ({ product }) => {
         </div>
         
         <p className="text-sm text-wood-500 line-clamp-2 mb-4 h-10">
-          {product.description}
+          {product.short_description || product.description}
         </p>
 
         <div className="flex items-center justify-between mt-auto">
           <div className="flex flex-col">
-            {product.discount > 0 ? (
+            {hasDiscount ? (
               <div className="flex items-baseline gap-2">
-                <span className="font-bold text-lg text-wood-900">${(product.price * (1 - product.discount / 100)).toFixed(2)}</span>
-                <span className="text-sm text-wood-400 line-through">${product.price.toFixed(2)}</span>
+                <span className="font-bold text-lg text-wood-900">${product.price.toFixed(2)}</span>
+                <span className="text-sm text-wood-400 line-through">${product.original_price.toFixed(2)}</span>
               </div>
             ) : (
               <span className="font-bold text-lg text-wood-900">${product.price.toFixed(2)}</span>
