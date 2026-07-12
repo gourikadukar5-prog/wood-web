@@ -1,5 +1,5 @@
 import { Navigate, Outlet, Link, useLocation } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../context/AuthContext'
 import { FiGrid, FiBox, FiUsers, FiShoppingCart, FiMessageSquare, FiSettings, FiLogOut, FiHome } from 'react-icons/fi'
 
 const AdminLayout = () => {
