@@ -1,7 +1,8 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 
 // Layouts
 import MainLayout from './layouts/MainLayout'
+import AdminLayout from './layouts/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Pages
@@ -19,6 +20,7 @@ import Categories from './pages/Categories'
 import CategoryDetails from './pages/CategoryDetails'
 import { Privacy, Terms, Services, Gallery } from './pages/GenericPages'
 import NotFound from './pages/NotFound'
+import AdminDashboard from './pages/admin/AdminDashboard'
 
 function App() {
   return (
@@ -49,6 +51,13 @@ function App() {
 
           {/* 404 Catch-all */}
           <Route path="*" element={<NotFound />} />
+        </Route>
+        
+        {/* Admin Routes */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="*" element={<div className="p-8 text-center text-xl font-bold text-wood-800">Module under construction</div>} />
         </Route>
       </Routes>
     </Router>
